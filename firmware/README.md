@@ -1,67 +1,93 @@
-# Firmware
+# TEMPBOX – Firmware (neuer modularer Aufbau)
 
-ESP32-C3 firmware for the TEMPBOX temperature station.
+Dies ist der komplett neu aufgebaute Firmware-Zweig für TEMPBOX. Ziel ist ein kleiner,
+modularer Code, der auf dem ESP32-C3 Platz hat und je nach Einsatzzweck einzeln geflasht
+werden kann.
 
-## Setup
+## Build-Varianten (jeweils einzeln flashen)
 
-1. Install **Arduino IDE** with ESP32 board support (Board: `ESP32-C3 Dev Module`).
-2. Install required libraries via Library Manager:
+| Build | Ordner | Zweck | Features |
+|-------|--------|-------|----------|
+| **App** | `firmware/builds/app/` | Mobile TEMPBOX-App | HTTP-API auf Port 80, AHT20 + BMP280, WiFi |
+| **Home Assistant** | `firmware/builds/homeassistant/` | Home Assistant via MQTT | MQTT, HA-Discovery, AHT20 + BMP280, WiFi |
+
+**Wichtig:** Jeder Build wird separat geflasht. Mische nicht beide Builds auf einem Gerät,
+sonst ist der Speicher auf dem ESP32-C3 überlastet.
+
+## Flashen
+
+1. **Arduino IDE** mit ESP32 Board Support installieren.
+2. Board wählen: **ESP32-C3 Dev Module**.
+3. `firmware/config.example.h` nach `firmware/config.h` kopieren und eigene Werte eintragen
+   (WLAN, ggf. MQTT).
+4. Den gewünschten Build-Ordner in der Arduino IDE öffnen:
+   - App: `firmware/builds/app/CODE.ino`
+   - Home Assistant: `firmware/builds/homeassistant/CODE.ino`
+5. Benötigte Bibliotheken über den Bibliotheksverwalter installieren:
    - ArduinoJson
-   - PubSubClient
    - Adafruit AHTX0
    - Adafruit BMP280 Library
    - Adafruit Unified Sensor
-3. Copy `CODE/config.example.h` to `CODE/config.h`, then set the WiFi and optional MQTT settings in `config.h`.
-4. Set `TEMPBOX_WIFI_SSID` and `TEMPBOX_WIFI_PASSWORD` to your local network values.
-5. If you want Home Assistant to discover the device automatically, set `TEMPBOX_MQTT_BROKER`, `TEMPBOX_MQTT_PORT`, and the MQTT credentials in `config.h`.
-6. Upload this single file to the ESP32-C3. No `config.h` file is required.
+   - PubSubClient (nur Home Assistant Build)
+6. Auf den ESP32-C3 Supermini flashen.
 
-> Important: Upload the revised sketch after this update. The new `WebServer` implementation replaces the hand-written socket handling and avoids periodic WiFi scans that can close an active browser request without a response.
+## Pinbelegung (ESP32-C3 Supermini)
 
-## Home Assistant (MQTT Discovery)
+| Komponente | Pin |
+|------------|-----|
+| AHT20 SDA | GPIO8 |
+| AHT20 SCL | GPIO9 |
+| BMP280 SDA | GPIO8 |
+| BMP280 SCL | GPIO9 |
+| BMP280 Adresse | 0x77 |
 
-The firmware now publishes Home Assistant discovery payloads automatically once it connects to the MQTT broker. In practice this means that Home Assistant can detect the sensors without custom YAML:
+## API (nur App-Build)
 
-- `TEMPBOX Temperature`
-- `TEMPBOX Humidity`
-- `TEMPBOX Pressure`
+Der ESP32 stellt einen HTTP-Server auf Port 80 bereit:
 
-The ESP32 exposes these topics:
-
-- `tempbox/state` → JSON payload with `temp`, `humidity`, and `pressure`
-- `tempbox/status` → `online` / `offline`
-- `homeassistant/sensor/tempbox_temperature/config` → discovery payload for the temperature sensor
-- `homeassistant/sensor/tempbox_humidity/config` → discovery payload for the humidity sensor
-- `homeassistant/sensor/tempbox_pressure/config` → discovery payload for the pressure sensor
-
-### Home Assistant setup
-
-1. Install and start an MQTT broker in your Home Assistant network, for example Mosquitto.
-2. Set the ESP32 MQTT values in the sketch:
-
-```cpp
-const char* MQTT_BROKER = "192.168.178.20";
-const uint16_t MQTT_PORT = 1883;
-const char* MQTT_USERNAME = "";
-const char* MQTT_PASSWORD = "";
+```
+GET http://<ESP32-IP>/
 ```
 
-3. Restart the ESP32.
-4. In Home Assistant, open Settings → Devices & Services → MQTT → check the new entities.
+Antwort:
+```json
+{
+  "temp": 23.5,
+  "humidity": 45.2,
+  "pressure": 1013.2
+}
+```
 
-## Connection Handling
+Zusätzlicher Endpunkt:
+```
+GET http://<ESP32-IP>/health
+```
 
-The firmware keeps the WiFi connection active so that the Expo app can request live data. It reconnects to WiFi when necessary but does not perform periodic network scans while handling browser requests.
+## Home Assistant (nur HA-Build)
 
-## API
+Die Sensorwerte werden per MQTT unter `tempbox/state` veröffentlicht. Home Assistant
+erkennt das Gerät automatisch via MQTT-Discovery unter dem Prefix `homeassistant`.
 
-The server listens on port 80:
+## Dateistruktur
 
-| Method | Path | Description |
-|--------|------|-------------|
-| `GET /` | HTTP | Returns `{"temp": 23.5, "humidity": 45.2, "pressure": 1013.2}` |
-| `GET /health` | HTTP | Returns a compact sensor status response for connection checks. |
+```
+firmware/
+├── config.example.h      Vorlage für config.h (nicht im Git)
+├── config.h              Eigene WLAN/MQTT-Werte (gitignored)
+├── README.md             Diese Datei
+├── builds/
+│   ├── app/              App-only Build (HTTP-API)
+│   │   └── CODE.ino
+│   └── homeassistant/    Home Assistant Build (MQTT)
+│       └── CODE.ino
+```
 
-CORS is enabled (`Access-Control-Allow-Origin: *`) for cross-origin requests.
+## Hinweise
 
-The Expo app reads the root endpoint every five seconds by default and retains a simple live view plus a local measurement history.
+- **Speicher:** Der ESP32-C3 hat begrenzten Flash und RAM. Deshalb sind App und Home
+  Assistant als separate Builds aufgebaut. Wenn du beides willst, musst du dich für einen
+  Build entscheiden oder auf ESP-IDF umsteigen.
+- **Matter:** Eine Matter-Integration ist geplant, erfordert jedoch deutlich mehr Speicher
+  und wird als separater Build oder späterer Schritt umgesetzt.
+- **MetaBridge:** Falls du TEMPBOX über MetaBridge an Google Home anbinden möchtest,
+  verwende den App-Build und lasse MetaBridge die HTTP-API abfragen.
