@@ -17,7 +17,7 @@ Der ESP32-C3 hat begrenzten Speicher. Deshalb gibt es **zwei separate Firmware-B
 TEMPBOX/
 ├── firmware/
 │   ├── config.example.h      Vorlage für config.h (WLAN + MQTT)
-│   ├── README.md             Firmware-Dokumentation
+│   ├── README.md             Firmware-Dokumentation (Details)
 │   └── builds/
 │       ├── app/              App-Build: HTTP-API + Mobile App Code
 │       │   ├── CODE.ino
@@ -38,13 +38,11 @@ TEMPBOX/
 
 ## Schnellstart (Schritt für Schritt)
 
-### Schritt 1: Konfiguration anlegen
+### 1. Konfiguration anlegen
 
-1. Kopiere `firmware/config.example.h` nach `firmware/config.h`.
-2. Trage deine WLAN-Zugangsdaten ein (SSID, Passwort).
-3. Optional: Statische IP und MQTT-Broker eintragen (nur für Home Assistant Build).
+Kopiere `firmware/config.example.h` nach `firmware/config.h` und trage deine WLAN-Zugangsdaten ein (SSID, Passwort). Optional: Statische IP und MQTT-Broker eintragen (nur für Home Assistant Build).
 
-### Schritt 2: ESP32-C3 flashen
+### 2. ESP32-C3 flashen
 
 Wähle **einen** der beiden Builds und flashe ihn auf den ESP32-C3 Supermini.
 
@@ -89,7 +87,7 @@ Die Sensorwerte werden per MQTT unter `tempbox/state` veröffentlicht. Home Assi
 
 > **Wichtig:** Flashe nie beide Builds gleichzeitig auf einen ESP32-C3. Der Speicher reicht nicht für beides auf einmal.
 
-### Schritt 3: Mobile App installieren (nur bei Variante A)
+### 3. Mobile App installieren (nur bei Variante A)
 
 Die App liegt unter `firmware/builds/app/tempbox-mobile/`.
 
