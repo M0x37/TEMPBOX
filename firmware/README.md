@@ -10,8 +10,9 @@ werden kann.
 |-------|--------|-------|----------|
 | **App** | `firmware/builds/app/` | Mobile TEMPBOX-App | HTTP-API auf Port 80, AHT20 + BMP280, WiFi + Mobile App Code (`tempbox-mobile/`) |
 | **Home Assistant** | `firmware/builds/homeassistant/` | Home Assistant via MQTT | MQTT, HA-Discovery, AHT20 + BMP280, WiFi |
+| **Matter** | `firmware/builds/matter/` | Matter Bridge für Google Home | Matter-Stack, BLE-Kommissionierung, AHT20 + BMP280, WiFi |
 
-**Wichtig:** Jeder Build wird separat geflasht. Mische nicht beide Builds auf einem Gerät,
+**Wichtig:** Jeder Build wird separat geflasht. Mische nicht mehrere Builds auf einem Gerät,
 sonst ist der Speicher auf dem ESP32-C3 überlastet.
 
 ## Flashen
@@ -23,12 +24,14 @@ sonst ist der Speicher auf dem ESP32-C3 überlastet.
 4. Den gewünschten Build-Ordner in der Arduino IDE öffnen:
    - App: `firmware/builds/app/CODE.ino` (darin liegt auch der Mobile-App-Code unter `tempbox-mobile/`)
    - Home Assistant: `firmware/builds/homeassistant/CODE.ino`
+   - Matter: `firmware/builds/matter/CODE.ino`
 5. Benötigte Bibliotheken über den Bibliotheksverwalter installieren:
    - ArduinoJson
    - Adafruit AHTX0
    - Adafruit BMP280 Library
    - Adafruit Unified Sensor
    - PubSubClient (nur Home Assistant Build)
+   - Arduino-ESP32 Matter Bibliothek (nur Matter Build)
 6. Auf den ESP32-C3 Supermini flashen.
 
 ## Pinbelegung (ESP32-C3 Supermini)
@@ -68,6 +71,17 @@ GET http://<ESP32-IP>/health
 Die Sensorwerte werden per MQTT unter `tempbox/state` veröffentlicht. Home Assistant
 erkennt das Gerät automatisch via MQTT-Discovery unter dem Prefix `homeassistant`.
 
+## Matter (nur Matter-Build)
+
+Der ESP32-C3 wird als Matter Bridge mit drei Endpunkten sichtbar:
+- Temperatur (Temperature Measurement)
+- Luftfeuchte (Relative Humidity Measurement)
+- Luftdruck (Pressure Measurement)
+
+Nach dem Flashen wird über die serielle Konsole ein QR-Code und ein manueller
+Pairing-Code ausgegeben. Damit kann das Gerät in der Google Home App hinzugefügt
+werden. BLE wird für die Matter-Kommissionierung verwendet.
+
 ## Dateistruktur
 
 ```
@@ -76,10 +90,12 @@ firmware/
 ├── config.h              Eigene WLAN/MQTT-Werte (gitignored)
 ├── README.md             Diese Datei
 ├── builds/
-│   ├── app/              App-only Build (HTTP-API + Mobile App)
+│   ├── app/              App-Build (HTTP-API + Mobile App)
 │   │   ├── CODE.ino
 │   │   └── tempbox-mobile/   Mobile App (Expo + React Native)
-│   └── homeassistant/    Home Assistant Build (MQTT)
+│   ├── homeassistant/    Home Assistant Build (MQTT)
+│   │   └── CODE.ino
+│   └── matter/           Matter-Build (Matter Bridge für Google Home)
 │       └── CODE.ino
 ```
 
@@ -88,7 +104,7 @@ firmware/
 - **Speicher:** Der ESP32-C3 hat begrenzten Flash und RAM. Deshalb sind App und Home
   Assistant als separate Builds aufgebaut. Wenn du beides willst, musst du dich für einen
   Build entscheiden oder auf ESP-IDF umsteigen.
-- **Matter:** Eine Matter-Integration ist geplant, erfordert jedoch deutlich mehr Speicher
-  und wird als separater Build oder späterer Schritt umgesetzt.
+- **Matter:** Der Matter-Build unter `firmware/builds/matter/` ist als separater Build
+  verfügbar. Er benötigt mehr Speicher als der App-Build, deshalb wird er einzeln geflasht.
 - **MetaBridge:** Falls du TEMPBOX über MetaBridge an Google Home anbinden möchtest,
   verwende den App-Build und lasse MetaBridge die HTTP-API abfragen.
