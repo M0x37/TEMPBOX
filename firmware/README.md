@@ -8,7 +8,7 @@ werden kann.
 
 | Build | Ordner | Zweck | Features |
 |-------|--------|-------|----------|
-| **App** | `firmware/builds/app/` | Mobile TEMPBOX-App | HTTP-API auf Port 80, AHT20 + BMP280, WiFi |
+| **App** | `firmware/builds/app/` | Mobile TEMPBOX-App | HTTP-API auf Port 80, AHT20 + BMP280, WiFi + Mobile App Code (`tempbox-mobile/`) |
 | **Home Assistant** | `firmware/builds/homeassistant/` | Home Assistant via MQTT | MQTT, HA-Discovery, AHT20 + BMP280, WiFi |
 
 **Wichtig:** Jeder Build wird separat geflasht. Mische nicht beide Builds auf einem Gerät,
@@ -21,7 +21,7 @@ sonst ist der Speicher auf dem ESP32-C3 überlastet.
 3. `firmware/config.example.h` nach `firmware/config.h` kopieren und eigene Werte eintragen
    (WLAN, ggf. MQTT).
 4. Den gewünschten Build-Ordner in der Arduino IDE öffnen:
-   - App: `firmware/builds/app/CODE.ino`
+   - App: `firmware/builds/app/CODE.ino` (darin liegt auch der Mobile-App-Code unter `tempbox-mobile/`)
    - Home Assistant: `firmware/builds/homeassistant/CODE.ino`
 5. Benötigte Bibliotheken über den Bibliotheksverwalter installieren:
    - ArduinoJson
@@ -76,8 +76,9 @@ firmware/
 ├── config.h              Eigene WLAN/MQTT-Werte (gitignored)
 ├── README.md             Diese Datei
 ├── builds/
-│   ├── app/              App-only Build (HTTP-API)
-│   │   └── CODE.ino
+│   ├── app/              App-only Build (HTTP-API + Mobile App)
+│   │   ├── CODE.ino
+│   │   └── tempbox-mobile/   Mobile App (Expo + React Native)
 │   └── homeassistant/    Home Assistant Build (MQTT)
 │       └── CODE.ino
 ```

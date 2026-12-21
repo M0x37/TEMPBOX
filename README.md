@@ -7,16 +7,21 @@ ESP32-C3 temperature station with AHT20 (temperature/humidity) and BMP280 (press
 ```
 TEMPBOX/
 ├── firmware/
-│   ├── CODE/                 Aktuelle ESP32-C3-Sketch-Dateien
-│   ├── legacy/               Ältere Arduino-Sketches
-│   └── README.md             Firmware-Dokumentation
-├── tempbox-mobile/           Expo + React Native Android-App
-│   ├── App.tsx
-│   ├── src/                  API und lokaler Speicher
-│   └── scripts/              Android-Build-Skripte
+│   ├── config.example.h      Vorlage für config.h (WLAN/MQTT)
+│   ├── README.md             Firmware-Dokumentation
+│   └── builds/
+│       ├── app/              App-Build: HTTP-API + Mobile App Code
+│       │   ├── CODE.ino
+│       │   └── tempbox-mobile/  Expo + React Native Android-App
+│       │       ├── App.tsx
+│       │       ├── src/        API und lokaler Speicher
+│       │       └── scripts/    Android-Build-Skripte
+│       └── homeassistant/    Home Assistant Build (MQTT)
+│           └── CODE.ino
 ├── docs/                     Architektur, Design und Hardware-Dokumentation
 ├── release/                  Fertige Android-APK
 ├── .vscode/                  ESP32-IntelliSense-Konfiguration
+├── UPDATE.md                 Komplett-Update-Paket (Firmware + Mobile App)
 └── README.md
 ```
 
@@ -24,15 +29,14 @@ TEMPBOX/
 
 ### 1. Flash the ESP32
 
-1. Open `firmware/CODE/CODE.ino` in the Arduino IDE (with ESP32 board support installed).
-2. Copy `firmware/CODE/config.example.h` to `firmware/CODE/config.h` and set the local WiFi, static IP and optional MQTT values there. `config.h` is ignored by Git.
-3. Set the MQTT settings for Home Assistant if you want automatic entity discovery in HA.
-4. Select board: **ESP32-C3 Dev Module**.
+1. Open `firmware/builds/app/CODE.ino` (for the mobile app) or `firmware/builds/homeassistant/CODE.ino` (for Home Assistant) in the Arduino IDE (with ESP32 board support installed).
+2. Copy `firmware/config.example.h` to `firmware/config.h` and set the local WiFi, static IP and optional MQTT values there. `config.h` is ignored by Git.
+3. Select board: **ESP32-C3 Dev Module**.
 5. Install required libraries:
    - ArduinoJson
-   - PubSubClient
    - Adafruit AHTX0
    - Adafruit BMP280
+   - PubSubClient (nur für Home Assistant Build)
 6. Flash to the ESP32-C3 Supermini.
 
 ### 2. Home Assistant integration
@@ -53,7 +57,7 @@ Then restart the ESP32 and check whether Home Assistant discovers the entities u
 ### 3. Run the Expo App (development)
 
 ```bash
-cd tempbox-mobile
+cd firmware/builds/app/tempbox-mobile
 npm start
 ```
 
@@ -62,7 +66,7 @@ Scanne den QR-Code anschließend mit Expo Go. Smartphone und ESP32 müssen im se
 ### 4. Build Android APK
 
 ```bash
-cd tempbox-mobile
+cd firmware/builds/app/tempbox-mobile
 npm run apk:release
 ```
 

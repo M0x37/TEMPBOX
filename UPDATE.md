@@ -69,12 +69,12 @@ GET http://<ESP32-IP>/health
 
 ## 2. Mobile App (Expo + React Native)
 
-Die App lebt unter `tempbox-mobile/` und spricht die HTTP-API des ESP32 ab.
+Die App lebt unter `firmware/builds/app/tempbox-mobile/` und spricht die HTTP-API des ESP32 ab.
 
 ### Ordnerstruktur
 
 ```
-tempbox-mobile/
+firmware/builds/app/tempbox-mobile/
 ├── App.tsx           Haupt-App (Live, Verlauf, Einstellungen)
 ├── src/
 │   ├── api.ts        HTTP-Abfrage der Sensorwerte
@@ -96,7 +96,7 @@ tempbox-mobile/
 ### Installieren & Starten
 
 ```bash
-cd tempbox-mobile
+cd firmware/builds/app/tempbox-mobile
 npm install
 npm start          # Expo Go auf dem Smartphone
 ```
@@ -104,7 +104,7 @@ npm start          # Expo Go auf dem Smartphone
 ### Android APK bauen
 
 ```bash
-cd tempbox-mobile
+cd firmware/builds/app/tempbox-mobile
 npm run apk:release
 ```
 
@@ -126,7 +126,7 @@ So bringst du TEMPBOX auf den neuesten Stand:
 ### Schritt B: Mobile App installieren
 
 ```bash
-cd tempbox-mobile
+cd firmware/builds/app/tempbox-mobile
 npm install
 npm start
 ```

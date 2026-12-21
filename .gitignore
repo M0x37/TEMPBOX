@@ -1,18 +1,17 @@
 # Credentials
 firmware/config.h
-firmware/CODE/config.h
 
 # Node
 node_modules/
 
 # Build output
 dist/
-tempbox-mobile/.expo/
-tempbox-mobile/android/.gradle/
-tempbox-mobile/android/.cxx/
-tempbox-mobile/android/build/
-tempbox-mobile/android/app/build/
-tempbox-mobile/android/local.properties
+firmware/builds/app/tempbox-mobile/.expo/
+firmware/builds/app/tempbox-mobile/android/.gradle/
+firmware/builds/app/tempbox-mobile/android/.cxx/
+firmware/builds/app/tempbox-mobile/android/build/
+firmware/builds/app/tempbox-mobile/android/app/build/
+firmware/builds/app/tempbox-mobile/android/local.properties
 
 # IDE
 .idea/
@@ -29,4 +28,3 @@ Thumbs.db
 ios/
 android/
 *.local.*
-firmware/CODE/config.h
