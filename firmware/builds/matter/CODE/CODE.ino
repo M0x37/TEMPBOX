@@ -34,7 +34,7 @@
 
 #include <Matter.h>
 
-#include "../../config.h"
+#include "config.h"
 
 // --- Sensoren (Hardware) -----------------------------------------------------
 Adafruit_AHTX0 aht;
@@ -139,21 +139,39 @@ void checkWiFi() {
 
 void setup() {
   Serial.begin(115200);
+  delay(1000);
   Serial.println();
+  Serial.println("========================================");
   Serial.println("=== TEMPBOX (Matter-Build) ===");
+  Serial.println("========================================");
+  Serial.println("Setup gestartet...");
 
   // I2C: SDA=GPIO8, SCL=GPIO9
+  Serial.println("I2C initialisieren (SDA=8, SCL=9)...");
   Wire.begin(8, 9);
 
   // Sensoren initialisieren
+  Serial.println("Initialisiere AHT20...");
   ahtReady = aht.begin();
-  bmpReady = bmp.begin(0x77);
+  Serial.print("AHT20: ");
+  Serial.println(ahtReady ? "OK" : "NICHT GEFUNDEN");
 
-  if (!ahtReady) Serial.println("[!] AHT20 nicht gefunden");
-  if (!bmpReady) Serial.println("[!] BMP280 nicht gefunden");
+  Serial.println("Initialisiere BMP280...");
+  bmpReady = bmp.begin(0x77);
+  Serial.print("BMP280: ");
+  Serial.println(bmpReady ? "OK" : "NICHT GEFUNDEN");
 
   // WLAN verbinden (vor Matter.begin())
+  Serial.println("Verbinde mit WLAN...");
   connectWiFi();
+
+  // WLAN-Status prüfen
+  if (WiFi.status() == WL_CONNECTED) {
+    Serial.print("WLAN verbunden. IP: ");
+    Serial.println(WiFi.localIP());
+  } else {
+    Serial.println("[!] WLAN nicht verbunden – Matter startet trotzdem (BLE-Kommissionierung möglich)");
+  }
 
   // Initiale Sensorwerte lesen für Matter-Startwerte
   float temp = 0, humidity = 0, pressure = 0;
@@ -161,23 +179,55 @@ void setup() {
     tempSensor.begin(temp);
     humSensor.begin(humidity);
     presSensor.begin(pressure);
+    Serial.printf("Sensorwerte: temp=%.1f, hum=%.1f, pres=%.1f\n", temp, humidity, pressure);
   } else {
     tempSensor.begin(0.0);
     humSensor.begin(0.0);
     presSensor.begin(0.0);
+    Serial.println("[!] Konnte keine Sensorwerte lesen, verwende 0.0");
   }
 
   // Matter Identität setzen (vor Matter.begin())
+  Serial.println("Setze Matter-Identität 'TEMPBOX'...");
   matterSetExampleIdentity("TEMPBOX");
 
   // Matter-Stack starten
   Serial.println("Starte Matter-Stack...");
   Matter.begin();
-  matterWaitUntilReady();
+  Serial.println("Matter.begin() abgeschlossen.");
 
-  Serial.println("=== TEMPBOX Matter bereit ===");
-  Serial.println("QR-Code und Pairing-Code wurden in der seriellen Konsole ausgegeben.");
-  Serial.println("Gerät in der Google Home App hinzufügen.");
+  // Paar-Codes sofort ausgeben (auch wenn Matter noch nicht bereit ist)
+  Serial.println("========================================");
+  Serial.println("=== MATTER PAARUNGSCODES ===");
+  Serial.println("========================================");
+
+  String pairingCode = Matter.getManualPairingCode();
+  if (pairingCode.length() > 0) {
+    Serial.print("Manueller Pairing-Code: ");
+    Serial.println(pairingCode);
+  } else {
+    Serial.println("[!] Konnte keinen manuellen Pairing-Code generieren");
+  }
+
+  String qrUrl = Matter.getOnboardingQRCodeUrl();
+  if (qrUrl.length() > 0) {
+    Serial.print("QR-Code URL: ");
+    Serial.println(qrUrl);
+  } else {
+    Serial.println("[!] Konnte keine QR-Code URL generieren");
+  }
+
+  Serial.println("========================================");
+  Serial.println("Scanne den QR-Code mit der Google Home App");
+  Serial.println("oder gib den manuellen Code ein.");
+  Serial.println("========================================");
+
+  // Warte kurz bis Matter bereit ist (mit Timeout-Versuch)
+  Serial.println("Warte auf Matter-Ready...");
+  matterWaitUntilReady();
+  Serial.println("Matter ist bereit!");
+
+  Serial.println("Setup abgeschlossen.");
 }
 
 // --- Loop --------------------------------------------------------------------

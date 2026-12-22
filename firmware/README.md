@@ -104,7 +104,9 @@ firmware/
 - **Speicher:** Der ESP32-C3 hat begrenzten Flash und RAM. Deshalb sind App und Home
   Assistant als separate Builds aufgebaut. Wenn du beides willst, musst du dich für einen
   Build entscheiden oder auf ESP-IDF umsteigen.
-- **Matter:** Der Matter-Build unter `firmware/builds/matter/` ist als separater Build
+- **Matter / Google Home:** Der Matter-Build unter `firmware/builds/matter/` ist als separater Build
   verfügbar. Er benötigt mehr Speicher als der App-Build, deshalb wird er einzeln geflasht.
-- **MetaBridge:** Falls du TEMPBOX über MetaBridge an Google Home anbinden möchtest,
-  verwende den App-Build und lasse MetaBridge die HTTP-API abfragen.
+  Das Matter-Build ist der **direkte Weg** zu Google Home – du brauchst dafür **keine MetaBridge** mehr.
+  > **Hinweis:** Für die dauerhafte Nutzung in Google Home benötigst du einen **Matter-Hub**
+  > (z. B. Nest Hub 2. Generation, Nest Wifi Pro oder Google TV Streamer). Ohne Hub lässt sich das
+  > Gerät zwar einrichten, aber nicht dauerhaft in Google Home verwenden.

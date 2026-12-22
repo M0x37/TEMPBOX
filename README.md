@@ -1,6 +1,6 @@
 # TEMPBOX
 
-ESP32-C3 Temperaturstation mit AHT20 (Temperatur & Luftfeuchtigkeit) und BMP280 (Luftdruck), mit mobiler App (Expo + React Native), optionaler Home-Assistant-Anbindung via MQTT und Matter Bridge für Google Home.
+ESP32-C3 Temperaturstation mit AHT20 (Temperatur & Luftfeuchtigkeit) und BMP280 (Luftdruck), mit mobiler App (Expo + React Native), optionaler Home-Assistant-Anbindung via MQTT und Matter-Anbindung für Google Home.
 
 Der ESP32-C3 hat begrenzten Speicher. Deshalb gibt es **drei separate Firmware-Builds** – jeder wird einzeln geflasht:
 
@@ -9,6 +9,10 @@ Der ESP32-C3 hat begrenzten Speicher. Deshalb gibt es **drei separate Firmware-B
 | **App** | Mobile TEMPBOX-App | HTTP-API auf Port 80, AHT20 + BMP280, WiFi |
 | **Home Assistant** | Home Assistant via MQTT | MQTT, HA-Discovery, AHT20 + BMP280, WiFi |
 | **Matter** | Matter Bridge für Google Home | Matter-Stack, BLE-Kommissionierung, AHT20 + BMP280, WiFi |
+
+> **Wichtig für Google Home:** Das Matter-Build ist der **direkte Weg** zu Google Home. Du brauchst dafür **keine MetaBridge** mehr – flashe einfach das Matter-Build direkt auf den ESP32-C3.
+> 
+> > **Hinweis:** Für die dauerhafte Nutzung in Google Home benötigst du einen **Matter-Hub** (z. B. Nest Hub 2. Generation, Nest Wifi Pro oder Google TV Streamer). Ohne Hub lässt sich das Gerät zwar einrichten, aber nicht dauerhaft in Google Home verwenden.
 
 ---
 
@@ -155,9 +159,18 @@ Die fertige APK landet unter `release/tempbox-release.apk`.
 
 ---
 
-## MetaBridge
+## Google Home über Matter (direkt)
 
-Falls du TEMPBOX über MetaBridge an Google Home anbinden möchtest, verwende den **App-Build** und lasse MetaBridge die HTTP-API abfragen und an Google Home weiterleiten.
+Das Matter-Build unter `firmware/builds/matter/` ist der direkte Weg zu Google Home. Du brauchst dafür **keine MetaBridge** mehr – flashe einfach das Matter-Build direkt auf den ESP32-C3.
+
+Nach dem Flashen wird über die serielle Konsole ein QR-Code und ein manueller Pairing-Code ausgegeben. Damit kann das Gerät in der Google Home App hinzugefügt werden. BLE wird für die Matter-Kommissionierung verwendet.
+
+Die drei Matter-Endpunkte sind:
+- Temperatur (Temperature Measurement)
+- Luftfeuchte (Relative Humidity Measurement)
+- Luftdruck (Pressure Measurement)
+
+> **Hinweis:** Für die dauerhafte Nutzung in Google Home benötigst du einen **Matter-Hub** (z. B. Nest Hub 2. Generation, Nest Wifi Pro oder Google TV Streamer). Ohne Hub lässt sich das Gerät zwar einrichten, aber nicht dauerhaft in Google Home verwenden.
 
 ## Lizenz
 
