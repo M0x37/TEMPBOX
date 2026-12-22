@@ -26,7 +26,7 @@
 #include <Adafruit_AHTX0.h>
 #include <Adafruit_BMP280.h>
 
-#include "config.h"
+#include "../config.h"
 
 // --- Konfiguration aus config.h ---------------------------------------------
 const char* WIFI_SSID     = TEMPBOX_WIFI_SSID;

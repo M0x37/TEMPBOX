@@ -33,7 +33,7 @@
 // Matter-Bibliothek (Arduino-ESP32 Matter Support)
 // Hinweis: Muss über den Bibliotheksverwalter oder manuell installiert werden.
 // Siehe firmware/README.md für Details.
-#include <matter.h>
+#include <Matter.h>
 
 using namespace chip;
 

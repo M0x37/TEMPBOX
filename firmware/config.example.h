@@ -4,8 +4,8 @@
 // config.h wird von Git ignoriert (siehe .gitignore).
 
 // ==================== WLAN ====================
-#define TEMPBOX_WIFI_SSID     "DEIN_WLAN_NAME"
-#define TEMPBOX_WIFI_PASSWORD "DEIN_WLAN_PASSWORT"
+#define TEMPBOX_WIFI_SSID     "FRITZ!Box 6490 Cable"
+#define TEMPBOX_WIFI_PASSWORD "31741128969952935150"
 
 #define TEMPBOX_USE_STATIC_IP true
 #define TEMPBOX_IP_ADDRESS    192, 168, 178, 100

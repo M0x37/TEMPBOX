@@ -28,3 +28,6 @@ Thumbs.db
 ios/
 android/
 *.local.*
+
+# Arduino ESP32 Core (manuell heruntergeladene Matter-Library, gehört nicht ins Repo)
+arduino-esp32-master/
